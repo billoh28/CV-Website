@@ -29,6 +29,7 @@ def get_ip():
 # Set up Flask App, define page request and response handling here
 
 # Todo
+
 # - Add check in javascript for if end date is past start date
 # - Add script for obsoleting data in db
 
@@ -54,7 +55,7 @@ class PollSession(db.Model):
     id : Mapped[int] = mapped_column(primary_key=True)
     startDate: Mapped[str] = mapped_column(nullable=False)
     endDate: Mapped[str] = mapped_column(nullable=False)
-    email: Mapped[str] = mapped_column(nullable=False)
+    #email: Mapped[str] = mapped_column(nullable=False)
     uid: Mapped[str] = mapped_column(unique=True, nullable=False)
     adminToken: Mapped[str] = mapped_column(unique=True, nullable=False)
     closed: Mapped[bool] = mapped_column(nullable=False)
@@ -114,12 +115,12 @@ def home():
 def generatePoll():
     startDate = request.form.get("start-date")
     endDate = request.form.get("end-date")
-    email = request.form.get("email-address")
+    #email = request.form.get("email-address")
 
     publicPollId = str(uuid.uuid4())
     adminToken = secrets.token_urlsafe(32)
 
-    sess = PollSession(startDate=startDate, endDate=endDate, email=email, uid=publicPollId, adminToken=adminToken, closed=False)
+    sess = PollSession(startDate=startDate, endDate=endDate, uid=publicPollId, adminToken=adminToken, closed=False)
     db.session.add(sess)
     db.session.commit()
 
