@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div>
+    <h2>When are you free?</h2>
+    <br>
+    <p>A simple solution for finding out dates for when everyone is free to link up. Click the button below to get started. </p>
+    <button onclick="startFunc()" class="btn btn-primary" id="startBtn" title="start" style="background-color: #212529">Create Poll</button>
+    <div style="display: none;" id="wafyForm">
+        <form id="start-form" method="post" action="{{ url_for('generatePoll') }}">
+            <label>
+                <p>Enter the date range for your poll below. This determines what dates users can pick from.</p>
+                <p>When you click submit, your poll will be generated along with another page for you to track the results.</p>
+
+                <!--<label for="email-address">Email:</label>
+                
+                <br></br>
+                
+                <input id="email-address" name="email-address" type="email" placeholder="example@example.ie" size="40"  maxlength="256" required/>
+
+                <br></br>-->
+
+                <p>Choose start date:</p>
+                <input id="start-date" name="start-date" type="date" min='2025-01-01' max='2026-12-31' required/>
+
+                <br></br>
+
+                <p>Choose end date:</p>
+                <input id="end-date" name="end-date" type="date" min='2025-01-01' max='2026-12-31' required/>
+            </label>
+
+            <br><br>
+
+            <button class="btn btn-primary" id="submitBtn" title="submit" style="background-color: #212529">Submit</button>
+        </form>
+    </div>
+
+    <script type="text/javascript">
+        function startFunc() {
+            var btn = document.getElementById("startBtn");
+            btn.style.display = "none"; 
+
+            var div = document.getElementById("wafyForm");
+            div.style.display = "block";
+
+            var today = new Date();
+            var dd = today.getDate();
+            var mm = today.getMonth() + 1;
+            var yyyy = today.getFullYear();
+
+            if (dd < 10) {
+            dd = '0' + dd;
+            }
+
+            if (mm < 10) {
+            mm = '0' + mm;
+            } 
+                
+            min = yyyy + '-' + mm + '-' + dd;
+            //max = nextyyyy + '-' + mm + '-' + dd;
+            document.getElementById("start-date").setAttribute("min", min);
+            document.getElementById("end-date").setAttribute("min", min);
+            //document.getElementById("date").setAttribute("max", min);
+        };
+    </script>
+</div>
+<br>
+{% endblock %}

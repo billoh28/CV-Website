@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="postpoll">
+    <p>Your poll has been created! Share this link with your intended audience:</p>
+    <p id="poll-url"><a href="{{ poll_url }}" target="_blank">{{ poll_url }}</a></p>
+    <button id="poll-btn" class="btn btn-primary" style="background-color: #212529">Copy Link</button>
+    <hr>
+    <p>This is your admin link. Use this to close the poll and view the results:</p>
+    <p id="admin-url"><a href="{{ admin_url }}" target="_blank">{{ admin_url }}</a></p>
+    <button id="admin-btn" class="btn btn-primary" style="background-color: #212529">Copy Admin Link</button>
+    
+    <br></br>
+    
+    <p style="color: red;"><strong>Note: Bookmark this page or save the admin link - you won't be able to recover it if you lose it!</strong></p>
+</div>
+<script>
+    function copyToClipboard(txt) {
+        navigator.clipboard
+            .writeText(txt)
+            .catch((e) => console.log(e.message));
+    }
+
+    var pollBtn = document.getElementById('poll-btn');
+    var pollUrl = document.getElementById('poll-url').textContent;
+
+    pollBtn.addEventListener('click', function() {
+        copyToClipboard(pollUrl);
+    });
+
+    var adminBtn = document.getElementById('admin-btn');
+    var adminUrl = document.getElementById('admin-url').textContent;
+
+    adminBtn.addEventListener('click', function() {
+        copyToClipboard(adminUrl);
+    });
+
+</script>
+{% endblock %}

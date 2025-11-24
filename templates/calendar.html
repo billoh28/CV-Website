@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Date Picker Calendar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header button {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.3s;
+        }
+
+        .calendar-header button:hover {
+            background: #5568d3;
+        }
+
+        .calendar-header h2 {
+            color: #333;
+            font-size: 20px;
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .weekday {
+            text-align: center;
+            font-weight: bold;
+            color: #667eea;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            color: #333;
+            background: #f8f9fa;
+        }
+
+        .day:hover {
+            background: #e9ecef;
+            transform: scale(1.05);
+        }
+
+        .day.selected {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .day.selected:hover {
+            background: #5568d3;
+        }
+
+        .day.other-month {
+            color: #ccc;
+        }
+
+        .day.today {
+            border: 2px solid #667eea;
+        }
+
+        .selected-dates {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .selected-dates h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .dates-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .date-tag {
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .date-tag button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .clear-all {
+            margin-top: 15px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .clear-all:hover {
+            background: #c82333;
+        }
+
+        .empty-state {
+            color: #999;
+            font-style: italic;
+            font-size: 14px;
+        }
+
+        .form-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: #218838;
+        }
+
+        .submit-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Select Your Dates</h1>
+        <p class="subtitle">Click on dates to select or deselect them ({{ start_date }} to {{ end_date }})</p>
+        
+        <div class="calendar-header">
+            <button id="prevMonth">◀</button>
+            <h2 id="monthYear"></h2>
+            <button id="nextMonth">▶</button>
+        </div>
+
+        <div class="weekdays">
+            <div class="weekday">Sun</div>
+            <div class="weekday">Mon</div>
+            <div class="weekday">Tue</div>
+            <div class="weekday">Wed</div>
+            <div class="weekday">Thu</div>
+            <div class="weekday">Fri</div>
+            <div class="weekday">Sat</div>
+        </div>
+
+        <div class="days" id="daysContainer"></div>
+
+        <div class="selected-dates">
+            <h3>Selected Dates:</h3>
+            <div class="dates-list" id="selectedDatesList">
+                <span class="empty-state">No dates selected yet</span>
+            </div>
+            <button class="clear-all" id="clearAll" style="display: none;">Clear All</button>
+        </div>
+
+        <div class="form-section">
+            <form id="dateForm" method="POST" action="{{ url_for('submit') }}">
+                <div class="form-group">
+                    <label for="userName">Your Name:</label>
+                    <input type="text" id="userName" name="user_name" placeholder="Enter your name" required>
+                    <input type="hidden" id="sess" name="sess" value="{{ session_id }}">
+                    <div class="error-message" id="nameError">Please enter your name</div>
+                </div>
+                <input type="hidden" name="selected_dates" id="selectedDatesInput">
+                <button type="submit" class="submit-btn" id="submitBtn">Submit Dates</button>
+                <div class="error-message" id="datesError">Please select at least one date</div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Receive dates from Flask template
+        const startDateStr = "{{ start_date }}";
+        const endDateStr = "{{ end_date }}";
+        const minDate = new Date(startDateStr);
+        const maxDate = new Date(endDateStr);
+
+        // Initialize currentDate to be within the allowed range
+        let currentDate = new Date();
+        if (currentDate < minDate) {
+            currentDate = new Date(minDate);
+        } else if (currentDate > maxDate) {
+            currentDate = new Date(maxDate);
+        }
+
+        let selectedDates = [];
+
+        const monthYear = document.getElementById('monthYear');
+        const daysContainer = document.getElementById('daysContainer');
+        const selectedDatesList = document.getElementById('selectedDatesList');
+        const prevMonthBtn = document.getElementById('prevMonth');
+        const nextMonthBtn = document.getElementById('nextMonth');
+        const clearAllBtn = document.getElementById('clearAll');
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            monthYear.textContent = new Date(year, month).toLocaleDateString('en-US', { 
+                month: 'long', 
+                year: 'numeric' 
+            });
+
+            // Update navigation button states
+            updateNavigationButtons();
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+            daysContainer.innerHTML = '';
+
+            // Previous month's days
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const day = daysInPrevMonth - i;
+                const dayEl = createDayElement(day, month - 1, year, true);
+                daysContainer.appendChild(dayEl);
+            }
+
+            // Current month's days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayEl = createDayElement(day, month, year, false);
+                daysContainer.appendChild(dayEl);
+            }
+
+            // Next month's days
+            const totalCells = daysContainer.children.length;
+            const remainingCells = 42 - totalCells; // 6 rows × 7 days
+            for (let day = 1; day <= remainingCells; day++) {
+                const dayEl = createDayElement(day, month + 1, year, true);
+                daysContainer.appendChild(dayEl);
+            }
+        }
+
+        function createDayElement(day, month, year, isOtherMonth) {
+            const dayEl = document.createElement('div');
+            dayEl.className = 'day';
+            dayEl.textContent = day;
+
+            if (isOtherMonth) {
+                dayEl.classList.add('other-month');
+            }
+
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const currentDateObj = new Date(dateStr + 'T00:00:00');
+            
+            // Check if date is within allowed range
+            const isInRange = currentDateObj >= minDate && currentDateObj <= maxDate;
+            
+            if (!isInRange) {
+                dayEl.classList.add('disabled');
+                dayEl.style.cursor = 'not-allowed';
+                dayEl.style.opacity = '0.3';
+            }
+
+            const today = new Date();
+            const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+            if (dateStr === todayStr && isInRange) {
+                dayEl.classList.add('today');
+            }
+
+            if (selectedDates.includes(dateStr)) {
+                dayEl.classList.add('selected');
+            }
+
+            if (isInRange) {
+                dayEl.addEventListener('click', () => toggleDate(dateStr, dayEl));
+            }
+
+            return dayEl;
+        }
+
+        function toggleDate(dateStr, dayEl) {
+            const index = selectedDates.indexOf(dateStr);
+            
+            if (index > -1) {
+                selectedDates.splice(index, 1);
+                dayEl.classList.remove('selected');
+            } else {
+                selectedDates.push(dateStr);
+                dayEl.classList.add('selected');
+            }
+
+            selectedDates.sort();
+            updateSelectedDatesList();
+        }
+
+        function updateSelectedDatesList() {
+            if (selectedDates.length === 0) {
+                selectedDatesList.innerHTML = '<span class="empty-state">No dates selected yet</span>';
+                clearAllBtn.style.display = 'none';
+            } else {
+                selectedDatesList.innerHTML = selectedDates.map(dateStr => {
+                    const date = new Date(dateStr + 'T00:00:00');
+                    const formatted = date.toLocaleDateString('en-US', { 
+                        month: 'short', 
+                        day: 'numeric',
+                        year: 'numeric'
+                    });
+                    return `
+                        <div class="date-tag">
+                            ${formatted}
+                            <button onclick="removeDate('${dateStr}')">×</button>
+                        </div>
+                    `;
+                }).join('');
+                clearAllBtn.style.display = 'block';
+            }
+        }
+
+        function removeDate(dateStr) {
+            const index = selectedDates.indexOf(dateStr);
+            if (index > -1) {
+                selectedDates.splice(index, 1);
+                renderCalendar();
+                updateSelectedDatesList();
+            }
+        }
+
+        function clearAllDates() {
+            selectedDates = [];
+            renderCalendar();
+            updateSelectedDatesList();
+        }
+
+        function updateNavigationButtons() {
+            const currentYear = currentDate.getFullYear();
+            const currentMonth = currentDate.getMonth();
+            
+            // Check if we can go to previous month
+            const prevMonthDate = new Date(currentYear, currentMonth - 1, 1);
+            const minMonthDate = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
+            
+            if (prevMonthDate < minMonthDate) {
+                prevMonthBtn.disabled = true;
+                prevMonthBtn.style.opacity = '0.3';
+                prevMonthBtn.style.cursor = 'not-allowed';
+            } else {
+                prevMonthBtn.disabled = false;
+                prevMonthBtn.style.opacity = '1';
+                prevMonthBtn.style.cursor = 'pointer';
+            }
+            
+            // Check if we can go to next month
+            const nextMonthDate = new Date(currentYear, currentMonth + 1, 1);
+            const maxMonthDate = new Date(maxDate.getFullYear(), maxDate.getMonth(), 1);
+            
+            if (nextMonthDate > maxMonthDate) {
+                nextMonthBtn.disabled = true;
+                nextMonthBtn.style.opacity = '0.3';
+                nextMonthBtn.style.cursor = 'not-allowed';
+            } else {
+                nextMonthBtn.disabled = false;
+                nextMonthBtn.style.opacity = '1';
+                nextMonthBtn.style.cursor = 'pointer';
+            }
+        }
+
+        prevMonthBtn.addEventListener('click', () => {
+            if (!prevMonthBtn.disabled) {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                renderCalendar();
+            }
+        });
+
+        nextMonthBtn.addEventListener('click', () => {
+            if (!nextMonthBtn.disabled) {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                renderCalendar();
+            }
+        });
+
+        clearAllBtn.addEventListener('click', clearAllDates);
+
+        // Form submission handling
+        const dateForm = document.getElementById('dateForm');
+        const userName = document.getElementById('userName');
+        const submitBtn = document.getElementById('submitBtn');
+        const nameError = document.getElementById('nameError');
+        const datesError = document.getElementById('datesError');
+
+        dateForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Reset error messages
+            nameError.style.display = 'none';
+            datesError.style.display = 'none';
+            
+            // Validate name
+            if (!userName.value.trim()) {
+                nameError.style.display = 'block';
+                userName.focus();
+                return false;
+            }
+            
+            // Validate dates
+            if (selectedDates.length === 0) {
+                datesError.style.display = 'block';
+                return false;
+            }
+            
+            // Set selected dates as JSON string
+            document.getElementById('selectedDatesInput').value = JSON.stringify(selectedDates);
+            
+            // Submit the form
+            this.submit();
+        });
+
+        renderCalendar();
+    </script>
+</body>
+</html>

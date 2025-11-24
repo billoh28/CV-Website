@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<div class="poll-admin">
+    <p>
+        {% if closed %}
+            This poll has been closed.
+        {% else %}
+            This poll is still open.
+        {% endif %}
+        There has been <strong>{{ count }} vote(s)</strong>
+    </p>
+    {% if closed %}
+        <div class="container">
+            <h3>Poll Results</h3>
+            
+            <div id="chartContainer">
+                <canvas id="myChart"></canvas>
+            </div>
+        </div>
+    {% else %}
+    <form id="start-form" method="post" action="{{ url_for('closepoll') }}">
+        <input name="token" type="hidden" value='{{ token }}' />
+        <button id="close-btn" class="btn btn-primary" style="background-color: #212529">Close Poll</button>
+    </form>
+    {% endif %}
+</div>
+<script>
+    let myChart;
+
+    const dateData = {{ date_data | tojson }};
+
+    function createChart(data) {
+        const ctx = document.getElementById('myChart').getContext('2d');
+        
+        const dates = Object.keys(data);
+        const counts = Object.values(data);
+
+        myChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Number of Occurrences',
+                    data: counts,
+                    backgroundColor: 'rgba(102, 126, 234, 0.7)',
+                    borderColor: 'rgba(102, 126, 234, 1)',
+                    borderWidth: 2,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleFont: { size: 14 },
+                        bodyFont: { size: 13 }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Occurrences',
+                            font: { size: 14, weight: 'bold' }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Date',
+                            font: { size: 14, weight: 'bold' }
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Initialize chart with data
+    createChart(dateData);
+</script>
+{% endblock %}
